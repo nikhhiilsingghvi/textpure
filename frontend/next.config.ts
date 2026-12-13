@@ -7,6 +7,8 @@ const config: NextConfig = {
   output: "standalone",
   compress: false, // Nginx compresses in production; here it would buffer the progress stream
   poweredByHeader: false,
+  // Uploads pass through proxy.ts, which would otherwise cut them off at 10 MB including form overhead.
+  experimental: { proxyClientMaxBodySize: "11mb" },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];
   },

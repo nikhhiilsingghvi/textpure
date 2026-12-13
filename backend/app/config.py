@@ -1,5 +1,7 @@
+import re
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_SECRET = "dev-only-secret-change-me-before-deploying-0000"
@@ -14,6 +16,7 @@ class Settings(BaseSettings):
     session_days: int = 7
     cookie_secure: bool = False
     trust_proxy: bool = False
+    proxy_secret: str = ""  # shared with the frontend when it is the proxy (Render)
     app_url: str = "http://localhost:3000"
 
     max_upload_mb: int = 10
@@ -28,6 +31,12 @@ class Settings(BaseSettings):
     stripe_webhook_secret: str = ""
     stripe_price_pro: str = ""
     stripe_price_business: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg(cls, url: str) -> str:
+        # Hosts hand out postgres:// or postgresql://; only the psycopg 3 driver is installed.
+        return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
 
     @property
     def billing_enabled(self) -> bool:

@@ -32,6 +32,17 @@ Needs Python 3.11+ and Node 20.9+. Uses SQLite unless `DATABASE_URL` is set.
 
 Open http://localhost:3000. API docs are at http://localhost:8000/api/docs
 
+## Deploy on Render with a Neon database
+
+1. Create a project at neon.com and copy its connection string.
+2. In render.com choose New > Blueprint and select this repository.
+3. Enter `DATABASE_URL` (the Neon string), `API_URL` (the address Render will give `textpure-api`,
+   normally `https://textpure-api.onrender.com`) and `APP_URL` (the same for `textpure-web`).
+4. After the first deploy, check both addresses. If Render added a suffix to a name, correct the
+   two values and redeploy both services; `API_URL` only takes effect on a new build.
+
+Free services sleep when idle, so the first visit afterwards is slow.
+
 ## Tests
 
     cd backend && python -m pytest

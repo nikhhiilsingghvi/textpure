@@ -1,0 +1,37 @@
+# Render Blueprint: the API and the web app. The database is external (Neon).
+# Render asks for the "sync: false" values when you create the Blueprint.
+services:
+  - type: web
+    name: textpure-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL # Neon connection string
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PROXY_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: APP_URL # public address of textpure-web
+        sync: false
+
+  - type: web
+    name: textpure-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: API_URL # public address of textpure-api
+        sync: false
+      - key: PROXY_SECRET
+        fromService:
+          type: web
+          name: textpure-api
+          envVarKey: PROXY_SECRET

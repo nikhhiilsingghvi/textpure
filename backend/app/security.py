@@ -1,3 +1,4 @@
+import secrets
 import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
@@ -61,7 +62,13 @@ def current_user(user: User | None = Depends(optional_user)) -> User:
 
 
 def client_ip(request: Request) -> str:
-    if get_settings().trust_proxy and request.headers.get("x-real-ip"):
+    settings = get_settings()
+    # Compared as bytes: compare_digest rejects non-ASCII strings.
+    if settings.proxy_secret and secrets.compare_digest(
+            request.headers.get("x-proxy-secret", "").encode(), settings.proxy_secret.encode()):
+        if ip := request.headers.get("x-client-ip"):
+            return ip
+    if settings.trust_proxy and request.headers.get("x-real-ip"):
         return request.headers["x-real-ip"]
     return request.client.host if request.client else "unknown"
 

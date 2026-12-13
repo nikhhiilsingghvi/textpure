@@ -8,4 +8,4 @@ RUN useradd --system --no-create-home textpure
 USER textpure
 EXPOSE 8000
 # One worker: the rate limiter lives in memory. Move it to Redis before adding more.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]
