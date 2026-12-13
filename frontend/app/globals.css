@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+
+@theme {
+  --color-midnight: #0b0a12;
+  --color-panel: #13111d;
+  --color-paper: #f4f1ea;
+  --color-sheet: #fbf9f4;
+  --color-ink: #16131f;
+  --color-violet: #7442f5;
+  --color-lavender: #c7b9ff;
+  --color-mute: #5c5869;
+  --color-fog: #aaa5bc;
+  --color-ok: #7fe0b0;
+  --color-bad: #ff9b8f;
+  --color-flag: #e4dbff;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: "Space Grotesk Variable", var(--font-geist-sans), sans-serif;
+}
+
+/* Scales the whole interface up on very large screens. */
+html { font-size: clamp(16px, 0.42vw + 10px, 28px); scroll-behavior: smooth; }
+body { background: var(--color-midnight); color: var(--color-paper); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; text-wrap: balance; }
+::selection { background: var(--color-violet); color: #fff; }
+:focus-visible { outline: 2px solid var(--color-violet); outline-offset: 3px; }
+[id] { scroll-margin-top: 5rem; }
+
+.shell { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
+.meta { font-family: var(--font-mono); font-size: 0.75rem; }
+
+/* The light that passes over the hero document. */
+.scan-beam {
+  background: linear-gradient(to bottom, transparent, rgb(116 66 245 / 0.16) 70%, rgb(116 66 245 / 0.85));
+  animation: scan 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes scan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(420%); opacity: 0; }
+}
+
+.skeleton { background: linear-gradient(90deg, rgb(150 140 180 / 0.12), rgb(150 140 180 / 0.26), rgb(150 140 180 / 0.12)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .scan-beam { display: none; }
+}
