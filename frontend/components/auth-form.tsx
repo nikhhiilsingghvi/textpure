@@ -37,8 +37,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <div className="grid min-h-screen bg-paper text-ink lg:grid-cols-2">
       <div className="hidden flex-col justify-end bg-midnight p-14 text-paper lg:flex">
-        <p className="font-display max-w-[14ch] text-6xl leading-[1.02] font-semibold">Your Words. Your Identity. Untouched.</p>
-        <p className="mt-6 max-w-[40ch] text-fog">An account keeps your analysis history and raises your limits.</p>
+        <p className="font-display max-w-[14ch] text-6xl leading-[1.02] font-semibold">Your words, made natural. Your original, kept.</p>
+        <p className="mt-6 max-w-[40ch] text-fog">An account keeps your document history and raises your limits.</p>
       </div>
       <div className="flex items-center justify-center px-5 pt-24 pb-12">
         <form onSubmit={submit} className="w-full max-w-sm space-y-4">

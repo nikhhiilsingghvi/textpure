@@ -7,8 +7,8 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "TextPure: your words, untouched", template: "%s | TextPure" },
-  description: "Analyze writing patterns and AI-likelihood signals while your original content stays exactly as it was.",
+  title: { default: "TextPure: make your writing sound more natural", template: "%s | TextPure" },
+  description: "Transform AI-assisted drafts into clear, natural writing while preserving their meaning.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

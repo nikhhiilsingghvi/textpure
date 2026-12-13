@@ -1,0 +1,250 @@
+{
+ "model": "qwen2.5:7b",
+ "blocks": [
+  {
+   "gap": "",
+   "status": "rewritten",
+   "note": null,
+   "ops": [
+    [
+     "delete",
+     "It is important to note that urban"
+    ],
+    [
+     "insert",
+     "Urban"
+    ],
+    [
+     "equal",
+     " gardens "
+    ],
+    [
+     "delete",
+     "play a"
+    ],
+    [
+     "insert",
+     "are"
+    ],
+    [
+     "equal",
+     " crucial"
+    ],
+    [
+     "delete",
+     " role"
+    ],
+    [
+     "equal",
+     " in city life"
+    ],
+    [
+     "delete",
+     ". Furthermore"
+    ],
+    [
+     "equal",
+     ", "
+    ],
+    [
+     "delete",
+     "they give"
+    ],
+    [
+     "insert",
+     "providing"
+    ],
+    [
+     "equal",
+     " residents"
+    ],
+    [
+     "insert",
+     " with"
+    ],
+    [
+     "equal",
+     " a place to grow fresh food close to home. "
+    ],
+    [
+     "delete",
+     "Moreover, shared"
+    ],
+    [
+     "insert",
+     "Shared"
+    ],
+    [
+     "equal",
+     " plots can"
+    ],
+    [
+     "insert",
+     " also"
+    ],
+    [
+     "equal",
+     " foster a strong sense of community among "
+    ],
+    [
+     "delete",
+     "neighbours"
+    ],
+    [
+     "insert",
+     "neighbors"
+    ],
+    [
+     "equal",
+     "."
+    ]
+   ]
+  },
+  {
+   "gap": "",
+   "status": "rewritten",
+   "note": null,
+   "ops": [
+    [
+     "equal",
+     "Additionally, a 2021 survey of 340 households in Pune found that 62%"
+    ],
+    [
+     "delete",
+     " of participants"
+    ],
+    [
+     "equal",
+     " visited their garden at least twice a week. However, the study did not "
+    ],
+    [
+     "delete",
+     "measure"
+    ],
+    [
+     "insert",
+     "quantify"
+    ],
+    [
+     "equal",
+     " "
+    ],
+    [
+     "delete",
+     "how much"
+    ],
+    [
+     "insert",
+     "actual"
+    ],
+    [
+     "equal",
+     " food "
+    ],
+    [
+     "delete",
+     "was actually produced"
+    ],
+    [
+     "insert",
+     "production"
+    ],
+    [
+     "equal",
+     "."
+    ]
+   ]
+  },
+  {
+   "gap": "",
+   "status": "rewritten",
+   "note": null,
+   "ops": [
+    [
+     "equal",
+     "In conclusion, small gardens "
+    ],
+    [
+     "delete",
+     "offer"
+    ],
+    [
+     "insert",
+     "provide"
+    ],
+    [
+     "equal",
+     " "
+    ],
+    [
+     "delete",
+     "a plethora of"
+    ],
+    [
+     "insert",
+     "numerous"
+    ],
+    [
+     "equal",
+     " benefits "
+    ],
+    [
+     "delete",
+     "that"
+    ],
+    [
+     "insert",
+     "extending"
+    ],
+    [
+     "equal",
+     " "
+    ],
+    [
+     "delete",
+     "reach well"
+    ],
+    [
+     "insert",
+     "far"
+    ],
+    [
+     "equal",
+     " beyond the harvest, and city planners should "
+    ],
+    [
+     "delete",
+     "leverage"
+    ],
+    [
+     "insert",
+     "tap into"
+    ],
+    [
+     "equal",
+     " underused rooftops to "
+    ],
+    [
+     "delete",
+     "unlock"
+    ],
+    [
+     "insert",
+     "fully realize"
+    ],
+    [
+     "equal",
+     " their "
+    ],
+    [
+     "delete",
+     "full "
+    ],
+    [
+     "equal",
+     "potential."
+    ]
+   ]
+  }
+ ]
+}

@@ -18,6 +18,29 @@ export type Analysis = {
   paragraphs: [number, number][];
   flags: { sentence: number; reasons: string[] }[];
   limitations: string[];
+  transform?: Transform;
+};
+export type Mode = "strict" | "natural";
+export type Block = {
+  gap: string;
+  status: "rewritten" | "unchanged" | "kept" | "reverted";
+  note: string | null;
+  ops: ["equal" | "insert" | "delete", string][];
+};
+export type Transform = {
+  mode: Mode;
+  model?: string;
+  output?: string;
+  blocks?: Block[];
+  checks?: { id: string; label: string; rejected: number }[];
+  counts?: Record<Block["status"], number>;
+};
+export type TransformOptions = {
+  available: boolean;
+  models: string[];
+  local: boolean;
+  max_chars: number;
+  tones: { id: string; label: string }[];
 };
 export type Integrity = {
   status: "preserved" | "failed" | "unavailable";
@@ -33,7 +56,6 @@ export type DocumentSummary = {
   characters: number;
   paragraphs: number;
   sentences: number;
-  ai_likelihood: number | null;
   file_size: number;
   created_at: string;
   expires_at: string;

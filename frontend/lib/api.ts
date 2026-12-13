@@ -1,4 +1,4 @@
-import type { DocumentDetail } from "./types";
+import type { DocumentDetail, Mode } from "./types";
 
 const CSRF = { "X-Requested-With": "textpure" };
 
@@ -48,9 +48,21 @@ export async function download(path: string): Promise<void> {
 
 export type Stage = { stage: string; label: string; elapsed_ms: number; document?: DocumentDetail };
 
+export async function extract(file: File): Promise<{ text: string; words: number }> {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch("/api/extract", { method: "POST", headers: CSRF, body: form }).catch(() => {
+    throw new ApiError("Cannot reach the server. Check your connection.", 0);
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok || body === null) throw new ApiError(messageFrom(body, response.status), response.status);
+  return body;
+}
+
 /** Upload and follow the server's real progress: bytes sent first, then each pipeline stage. */
 export function analyze(
   input: { file: File } | { text: string },
+  options: { mode: Mode; tone: string; model: string },
   onUpload: (fraction: number) => void,
   onStage: (stage: Stage) => void,
 ): Promise<DocumentDetail> {
@@ -82,7 +94,7 @@ export function analyze(
     xhr.setRequestHeader("X-Requested-With", "textpure");
     xhr.upload.onprogress = (e) => e.lengthComputable && onUpload(e.loaded / e.total);
     xhr.onprogress = consume;
-    xhr.onerror = () => reject(new ApiError("The connection dropped during analysis.", 0));
+    xhr.onerror = () => reject(new ApiError("The connection dropped during processing.", 0));
     xhr.onload = () => {
       consume();
       if (settled) return;
@@ -96,10 +108,11 @@ export function analyze(
     if ("file" in input) {
       const form = new FormData();
       form.append("file", input.file);
+      Object.entries(options).forEach(([key, value]) => form.append(key, value));
       xhr.send(form);
     } else {
       xhr.setRequestHeader("Content-Type", "application/json");
-      xhr.send(JSON.stringify({ text: input.text }));
+      xhr.send(JSON.stringify({ text: input.text, ...options }));
     }
   });
 }

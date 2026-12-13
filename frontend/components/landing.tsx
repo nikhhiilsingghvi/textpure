@@ -2,29 +2,31 @@
 
 import * as Accordion from "@radix-ui/react-accordion";
 import { motion } from "framer-motion";
-import { Fingerprint, Lock, PenOff, Plus, ScanText } from "lucide-react";
+import { Fingerprint, GitCompare, ListChecks, Lock, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sha256 } from "@/lib/utils";
-import { HeroScan } from "./hero-scan";
+import { Comparison } from "./comparison";
+import sample from "./sample.json";
+import type { Block } from "@/lib/types";
 import { Reveal } from "./reveal";
 import { Button } from "./ui/button";
 
-const HEADLINE = ["AI-generated or not.", "Your content stays yours."];
+const HEADLINE = ["Make Your Writing", "Sound More Natural."];
 
 const TRUST = [
-  { icon: Fingerprint, title: "Original-content preservation", body: "Every document is fingerprinted on arrival." },
-  { icon: Lock, title: "Secure document processing", body: "File checks, size limits and automatic deletion." },
-  { icon: ScanText, title: "Transparent analysis", body: "Each signal is named, measured and explained." },
-  { icon: PenOff, title: "No automatic rewriting", body: "There is no code path that edits your words." },
+  { icon: GitCompare, title: "Every change shown", body: "Original and rewrite side by side." },
+  { icon: ListChecks, title: "Facts checked", body: "Numbers, names, citations and negations are compared." },
+  { icon: Fingerprint, title: "Original kept", body: "Fingerprinted on arrival and never edited." },
+  { icon: Lock, title: "Automatic deletion", body: "Content is removed when its retention ends." },
 ];
 
 const FAQ = [
-  ["Can TextPure prove that a person or an AI wrote something?", "No. No tool can do that with certainty. TextPure estimates how strongly the writing shows patterns common in AI text, gives a range, and shows you the passages behind it."],
-  ["How accurate is the estimate?", "It has not been measured against a labelled dataset, so we do not quote an accuracy figure. The current engine is a set of transparent linguistic heuristics, labelled experimental everywhere it appears."],
-  ["Will it rewrite or improve my text?", "No. TextPure reads your document and reports on it. It never changes the words."],
-  ["Why can an exported file look different from mine?", "Downloading the original returns your exact file. A text export to DOCX or PDF is a new file built from the extracted text, so fonts, layout, images and tables may differ."],
-  ["Is my document used to train a model?", "No. Documents are not used for training and are not sent to any AI service."],
+  ["Will the result pass AI detectors?", "We can't promise that, and nobody honestly can. AI detectors are inconsistent and cannot establish authorship. TextPure improves how the writing reads."],
+  ["Will the meaning stay the same?", "Each rewritten paragraph is compared for numbers, citations, names, negations and length, and the model reads both again. If a check fails, your original paragraph is kept. Subtle shifts can still slip through, so read the changes."],
+  ["What if I don't want any words changed?", "Choose Strict Content Preservation. It verifies your text and describes its writing patterns without altering a character."],
+  ["Is my text sent to an AI service?", "Only if you choose rewriting, and only to the model this server is configured with. The workspace tells you whether that is local or external."],
+  ["Why can a downloaded file look different from mine?", "A DOCX upload keeps its styles where it can. PDF and TXT results are new files, so layout, images and tables may differ."],
   ["How long is my document kept?", "One hour without an account, 24 hours on Free, 30 days on Pro and 90 days on Business. You can delete it sooner."],
 ];
 
@@ -59,7 +61,7 @@ export function Landing() {
       <section className="relative overflow-hidden bg-midnight pt-32 pb-20 md:pt-40">
         <div aria-hidden className="absolute top-[-20rem] left-1/2 h-[40rem] w-[60rem] -translate-x-1/2 rounded-full bg-violet/18 blur-[130px]" />
         <div className="shell relative">
-          <p className="meta inline-block rounded-full border border-white/15 px-3 py-1 text-lavender">DOCUMENT INTELLIGENCE, REIMAGINED</p>
+          <p className="meta inline-block rounded-full border border-white/15 px-3 py-1 text-lavender">NATURAL WRITING STUDIO</p>
           <h1 className="mt-7 text-[clamp(2.5rem,6.3vw,6rem)] leading-[0.98] font-semibold">
             {HEADLINE.map((line, i) => (
               <span key={line} className="block overflow-hidden pb-[0.08em]">
@@ -69,13 +71,16 @@ export function Landing() {
             ))}
           </h1>
           <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-[46ch] text-lg text-fog">Analyze writing patterns. Understand AI-detection signals. Preserve every original word.</p>
+            <p className="max-w-[46ch] text-lg text-fog">Transform AI-assisted drafts into clear, natural writing while preserving their meaning.</p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg"><Link href="/analyzer">Analyze Your Document →</Link></Button>
-              <Button asChild size="lg" variant="outline"><Link href="/features">Explore Features</Link></Button>
+              <Button asChild size="lg"><Link href="/workspace?input=text">Humanize Your Text</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link href="/workspace">Upload Document</Link></Button>
             </div>
           </div>
-          <div className="mt-16"><HeroScan /></div>
+          <figure className="mt-16">
+            <Comparison blocks={sample.blocks as Block[]} />
+            <figcaption className="meta mt-3 text-fog">A real, unedited result from {sample.model} on a sample we wrote. Your results will differ.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -94,11 +99,10 @@ export function Landing() {
       <section id="product" className="bg-paper py-24 text-ink md:py-32">
         <div className="shell grid items-center gap-12 lg:grid-cols-2">
           <Reveal>
-            <h2 className="text-4xl font-semibold md:text-6xl">A report about your document. Never a new version of it.</h2>
+            <h2 className="text-4xl font-semibold md:text-6xl">A new version to read. Your original, always intact.</h2>
             <p className="mt-6 max-w-[50ch] text-lg text-mute">
-              TextPure stores the original once, fingerprints it with SHA-256 and reads from it. Before any
-              download, the fingerprint, the word count and every sentence are checked again. If anything
-              differs, the export is blocked.
+              TextPure stores your original once and fingerprints it with SHA-256. A rewrite is kept beside it,
+              never over it, and you can download either one.
             </p>
           </Reveal>
           <Reveal delay={0.1}><TamperDemo /></Reveal>
@@ -106,9 +110,9 @@ export function Landing() {
         <div className="shell mt-28 grid gap-10 lg:grid-cols-[18rem_1fr]">
           <Reveal><h2 className="text-3xl font-semibold">Three steps, all visible</h2></Reveal>
           <ol className="border-t border-ink/15">
-            {[["Add your document", "Upload a PDF, DOCX or TXT file, or paste text."],
-              ["Watch it being read", "Each stage of the pipeline is reported as it starts. No invented percentages."],
-              ["Read the evidence", "An estimate with its range, the patterns behind it and the passages concerned."]].map(([t, b], i) => (
+            {[["Add your writing", "Upload a PDF, DOCX or TXT file, or paste text."],
+              ["Choose how to process it", "Natural rewriting with a tone you pick, or strict preservation with no changes."],
+              ["Compare and download", "Read the highlighted changes, then take the result as DOCX, PDF or TXT."]].map(([t, b], i) => (
               <li key={t} className="border-b border-ink/15">
                 <Reveal delay={i * 0.08} className="grid gap-2 py-8 md:grid-cols-[4rem_1fr_1.4fr]">
                   <span className="font-display text-2xl text-violet">{i + 1}</span>
@@ -141,8 +145,8 @@ export function Landing() {
 
       <section className="bg-midnight py-28">
         <Reveal className="shell flex flex-col items-start gap-8">
-          <h2 className="max-w-[18ch] text-4xl font-semibold md:text-6xl">Your Words. Your Identity. Untouched.</h2>
-          <Button asChild size="lg"><Link href="/analyzer">Analyze Your Document →</Link></Button>
+          <h2 className="max-w-[18ch] text-4xl font-semibold md:text-6xl">Your words, made natural. Your original, kept.</h2>
+          <Button asChild size="lg"><Link href="/workspace">Humanize Your Text</Link></Button>
         </Reveal>
       </section>
     </>

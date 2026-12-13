@@ -40,7 +40,7 @@ export function Pricing() {
 
   return (
     <>
-      <PageHeader title="Pay for volume, not for honesty" intro="Every plan gets the same analysis, the same integrity checks and the same limitations. Plans differ in how much you analyze and how long it is kept." />
+      <PageHeader title="Pay for volume, not for safety" intro="Every plan gets the same rewriting, the same checks and the same limitations. Plans differ in how much you process and how long it is kept." />
       <div className="bg-paper py-20 text-ink">
         <div className="shell">
           <div className="grid gap-px overflow-hidden rounded-xl border border-ink/15 bg-ink/15 md:grid-cols-3">
@@ -51,8 +51,8 @@ export function Pricing() {
                 <p className="mt-2 min-h-12 text-sm text-mute">{plan.blurb}</p>
                 <p className="font-display mt-6 text-5xl font-semibold">${plan.price_usd}<span className="text-base font-normal text-mute"> / month</span></p>
                 <ul className="my-8 space-y-3 text-sm">
-                  {[`${plan.monthly_analyses.toLocaleString()} analyses a month`, `Documents kept for ${retention(plan.retention_hours)}`,
-                    "PDF, DOCX, TXT and pasted text", "PDF and JSON reports"].map((f) => (
+                  {[`${plan.monthly_analyses.toLocaleString()} documents a month`, `Documents kept for ${retention(plan.retention_hours)}`,
+                    "PDF, DOCX, TXT and pasted text", "DOCX, PDF and TXT downloads"].map((f) => (
                     <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-violet" aria-hidden />{f}</li>
                   ))}
                 </ul>

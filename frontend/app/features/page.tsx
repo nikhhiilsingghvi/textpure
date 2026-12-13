@@ -6,30 +6,27 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = { title: "Features" };
 
 const GROUPS = [
-  { title: "Reading documents", items: [
+  { title: "Adding your writing", items: [
     ["PDF, DOCX, TXT and pasted text", "Real parsing on the server, with each file's contents checked against its extension."],
-    ["Drag and drop", "Drop a file on the analyzer. Upload progress reflects bytes actually sent."],
-    ["Paragraph navigation", "Jump to any paragraph, with live word and character counts."] ] },
-  { title: "Understanding the writing", items: [
-    ["Five measured signals", "Sentence-length variation, repetition, stock phrasing, transition openings and vocabulary uniformity."],
-    ["A range, not a verdict", "Every estimate carries an uncertainty range and a confidence level that is never high."],
-    ["Passage-level reasons", "Select a highlighted sentence to see exactly why it was flagged."],
-    ["Sentence rhythm chart", "See the length of every sentence and jump to it."] ] },
+    ["Preview before processing", "See the extracted text and its word count before anything happens."] ] },
+  { title: "Natural rewriting", items: [
+    ["Paragraph by paragraph", "Paragraph breaks stay where they were. Headings, lists and table rows are left alone."],
+    ["Five tones", "Keep your own, or choose professional, conversational, academic or plain."],
+    ["Checked changes", "Numbers, citations, names, negations and length are compared. A failed paragraph keeps your original."],
+    ["Side-by-side comparison", "Every insertion and deletion is highlighted."] ] },
   { title: "Protecting the original", items: [
-    ["SHA-256 fingerprints", "Taken of both your file and its extracted text. Your browser can check them independently."],
-    ["Immutable storage", "The application, and on PostgreSQL the database itself, refuse edits to stored content."],
-    ["Checked exports", "A download is blocked if any integrity check fails."],
+    ["Strict mode", "Changes nothing, and verifies the text with SHA-256 fingerprints."],
+    ["Immutable storage", "A rewrite is stored beside your original, never over it."],
     ["Automatic deletion", "Content is removed when your plan's retention period ends."] ] },
-  { title: "Keeping and sharing results", items: [
-    ["Reports", "Export the analysis as PDF or JSON, or copy a short summary."],
-    ["History", "Search, reopen and delete past analyses."],
-    ["Text exports", "TXT, DOCX or PDF copies of the extracted text. Layout may differ from your source file."] ] },
+  { title: "Taking it with you", items: [
+    ["DOCX, PDF and TXT", "A DOCX upload keeps its styles where possible. Other layouts are rebuilt."],
+    ["Copy and history", "Copy the text, or sign in to reopen past documents."] ] },
 ];
 
 export default function Features() {
   return (
     <>
-      <PageHeader title="Everything it does, and nothing it pretends to" intro="Built for people who want evidence about a document without anyone touching the document." />
+      <PageHeader title="Everything it does, and nothing it pretends to" intro="Natural rewriting you can inspect line by line, with your original kept safe." />
       <div className="bg-paper py-20 text-ink">
         <div className="shell space-y-20">
           {GROUPS.map((group) => (
@@ -45,7 +42,7 @@ export default function Features() {
               </dl>
             </section>
           ))}
-          <Button asChild size="lg"><Link href="/analyzer">Try the analyzer</Link></Button>
+          <Button asChild size="lg"><Link href="/workspace">Open the workspace</Link></Button>
         </div>
       </div>
     </>

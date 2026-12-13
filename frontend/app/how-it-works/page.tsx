@@ -7,17 +7,17 @@ export const metadata: Metadata = { title: "How It Works" };
 
 const STEPS = [
   ["Intake", "The server checks the file's real type and size, then extracts its text. Pasted text is taken exactly as sent."],
-  ["Fingerprint", "A SHA-256 hash is computed for the file and for the text, and both are stored with the original."],
-  ["Structure", "Paragraphs and sentences are located as positions inside the text. The text itself is not cut up or cleaned."],
-  ["Signals", "Five measurements are taken, each scored from 0 to 100 and weighted into one estimate."],
-  ["Uncertainty", "The range widens for short text and when the signals disagree. Under 80 words there is no estimate."],
-  ["Verification", "The stored copy is hashed, re-extracted and recounted. Only if every check passes is it marked preserved."],
+  ["Preserve", "The original is fingerprinted with SHA-256 and stored. It is never edited."],
+  ["Segment", "The text is split into paragraphs, long ones into groups of sentences. Short headings, lists and table rows are set aside."],
+  ["Rewrite", "A language model edits each piece, with the preceding text as context. Strict mode skips this and the next step."],
+  ["Check", "Numbers, citations, names, negations and length are compared, and the model reads both again. A piece that fails twice stays original."],
+  ["Compare", "You review the highlighted changes side by side, then download or copy the result."],
 ];
 
 export default function HowItWorks() {
   return (
     <>
-      <PageHeader title="From upload to evidence" intro="The pipeline runs in this order every time, and the analyzer shows each stage as it happens." />
+      <PageHeader title="From draft to natural writing" intro="The pipeline runs in this order, and the workspace shows each stage as it happens." />
       <div className="bg-paper py-20 text-ink">
         <ol className="shell border-t border-ink/15">
           {STEPS.map(([title, body], i) => (
@@ -31,14 +31,13 @@ export default function HowItWorks() {
           ))}
         </ol>
         <Reveal className="shell mt-16 max-w-3xl">
-          <h2 className="text-3xl font-semibold">What the estimate cannot do</h2>
+          <h2 className="text-3xl font-semibold">What the checks cannot do</h2>
           <p className="mt-4 text-mute">
-            It cannot identify an author. It has not been tested against a labelled collection of human and AI
-            writing, so its error rate is unknown. Careful formal writing, technical prose and writing in a second
-            language can all score high. Treat a result as a reason to read more closely, never as a finding
-            against a person.
+            They cannot prove the meaning is unchanged, so read every change. They also cannot promise how an AI
+            detector will judge the result: detectors are inconsistent and cannot establish who wrote something.
+            Follow the rules of your school or workplace about using AI help.
           </p>
-          <Button asChild className="mt-8" size="lg"><Link href="/analyzer">Run it on your own text</Link></Button>
+          <Button asChild className="mt-8" size="lg"><Link href="/workspace">Try it on your own text</Link></Button>
         </Reveal>
       </div>
     </>

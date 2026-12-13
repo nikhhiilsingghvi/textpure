@@ -20,6 +20,39 @@ def to_docx(text: str) -> bytes:
     return output.getvalue()
 
 
+def replacements(blocks: list[dict]) -> dict[str, str]:
+    """{original paragraph: rewritten paragraph}, rebuilt from the stored diff."""
+    return {"".join(t for tag, t in b["ops"] if tag != "insert"): "".join(t for tag, t in b["ops"] if tag != "delete")
+            for b in blocks if b["status"] == "rewritten"}
+
+
+def rewrite_docx(original: bytes, changed: dict[str, str]) -> bytes | None:
+    """The uploaded DOCX with only the rewritten paragraphs replaced, so styles and layout survive.
+
+    None when a paragraph cannot be replaced safely (links, footnotes, images); the caller then
+    builds a plain document. Bold or italic inside a rewritten paragraph is not carried over.
+    """
+    document = DocxDocument(io.BytesIO(original))
+    left = dict(changed)
+    for paragraph in document.paragraphs:
+        new = left.pop(paragraph.text.strip(), None)
+        if new is None:
+            continue
+        runs = paragraph.runs
+        plain = {"rPr", "t", "tab", "br", "lastRenderedPageBreak"}
+        if "".join(r.text for r in runs) != paragraph.text or any(
+                child.tag.rsplit("}", 1)[-1] not in plain for r in runs for child in r._r):
+            return None
+        runs[0].text = _XML_UNSAFE.sub("", new)
+        for run in runs[1:]:
+            run.text = ""
+    if left:
+        return None
+    output = io.BytesIO()
+    document.save(output)
+    return output.getvalue()
+
+
 def _html_to_pdf(html: str) -> bytes:
     page = pymupdf.paper_rect("a4")
     area = page + (56, 56, -56, -56)
@@ -52,7 +85,7 @@ def report_data(document: Document, integrity: dict) -> dict:
         "paragraphs": document.paragraph_count,
         "sentences": document.sentence_count,
         "integrity": integrity,
-        "estimate": document.result["estimate"],
+        "mode": (document.result.get("transform") or {}).get("mode", "strict"),
         "signals": document.result["signals"],
         "engine": document.result["engine"],
         "limitations": document.result["limitations"],
@@ -61,9 +94,6 @@ def report_data(document: Document, integrity: dict) -> dict:
 
 def report_pdf(document: Document, integrity: dict) -> bytes:
     data = report_data(document, integrity)
-    estimate = data["estimate"]
-    headline = (f"{estimate['score']}% (range {estimate['low']} to {estimate['high']}%), "
-                f"{estimate['confidence']} confidence") if estimate["score"] is not None else estimate["reason"]
     signals = "".join(f"<p><b>{escape(s['label'])}: {s['score']}/100</b> ({escape(s['value'])})<br>"
                       f"{escape(s['explanation'])}</p>" for s in data["signals"])
     checks = "".join(f"<li>{'Passed' if c['passed'] else 'FAILED'}: {escape(c['label'])}</li>"
@@ -80,7 +110,8 @@ def report_pdf(document: Document, integrity: dict) -> bytes:
     return _html_to_pdf(
         f"<h1>TextPure analysis report</h1><p><b>{escape(data['title'])}</b><br>{data['analyzed_at']}<br>"
         f"{data['words']} words, {data['paragraphs']} paragraphs, {data['sentences']} sentences</p>"
-        f"<h2>Estimated AI-likelihood (experimental)</h2><p>{escape(headline)}</p>"
+        f"<h2>Processing mode</h2><p>{'Natural writing rewrite' if data['mode'] == 'natural' else 'Strict preservation'}. "
+        "This report describes the original text.</p>"
         f"<h2>Content integrity</h2><p>{status}</p><ul>{checks}</ul>"
         f"<p class='mono'>Text SHA-256: {integrity['text_sha256']}</p>"
         f"<h2>Writing patterns</h2>{signals}"

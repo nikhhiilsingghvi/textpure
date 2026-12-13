@@ -1,10 +1,22 @@
 # TextPure
 
-*Your Words. Your Identity. Untouched.*
+*Your words, made natural. Your original, kept.*
 
-Upload a PDF, DOCX or TXT file (or paste text), get an experimental AI-likelihood
-analysis, and verify that the original content has not changed. TextPure never
-rewrites a document.
+Upload a PDF, DOCX or TXT file (or paste text) and get a more natural version of the writing,
+with every change highlighted and your original kept untouched. A strict mode changes nothing and
+only verifies the text. TextPure does not promise anything about AI detectors.
+
+## Language model
+
+Rewriting needs an OpenAI-compatible server. By default it uses [Ollama](https://ollama.com) on the
+same machine:
+
+    ollama pull qwen2.5:7b
+
+Set `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` to use something else. With no model reachable,
+strict mode still works. Text is sent to whatever server you configure.
+
+Docker on Linux: start Ollama with `OLLAMA_HOST=0.0.0.0` so the containers can reach it.
 
 ## Run with Docker
 
@@ -57,8 +69,8 @@ Start the API with `RATE_ANALYZE_PER_MINUTE=200 RATE_AUTH_PER_MINUTE=200` for th
 
 ## Layout
 
-    backend/app/routers/     auth, documents, billing, landing sample
-    backend/app/services/    extraction, segmentation, integrity, analysis, export, plan limits
+    backend/app/routers/     auth, documents, billing
+    backend/app/services/    extraction, segmentation, integrity, rewriting, export, plan limits
     frontend/app/            one folder per page
     frontend/components/     interface (ui/ holds shadcn-style primitives, written by hand)
     nginx/                   reverse proxy
@@ -76,12 +88,15 @@ Start the API with `RATE_ANALYZE_PER_MINUTE=200 RATE_AUTH_PER_MINUTE=200` for th
 do not keep your layout. PDF extraction follows the page's reading order, which can be
 imperfect for multi-column pages.
 
-## The analysis engine
+## How rewriting works
 
-Transparent heuristics over five signals. It is **not a trained detector** and has not been
-measured against labelled data, so no accuracy is claimed. It is tuned for English.
-To use a real model, subclass `Analyzer` in `services/analysis.py` and register it in
-`ANALYZERS`.
+Each paragraph (long ones in groups of sentences) is edited by the model. The result is compared
+with the original for numbers, citations, links, quotations, names, technical terms, negations and
+length, then the model is asked whether the meaning matches. A piece that fails twice keeps the
+original wording. Headings, lists and table rows are not rewritten. These checks cannot prove the
+meaning is unchanged, and they are tuned for English.
+
+Strict mode also reports simple writing-pattern measurements from `services/analysis.py`.
 
 ## Payments
 

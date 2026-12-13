@@ -20,6 +20,14 @@ services:
         value: "true"
       - key: APP_URL # public address of textpure-web
         sync: false
+      # Natural rewriting. Render cannot run Ollama, so use a hosted OpenAI-compatible service.
+      # Leave these blank to run with strict mode only.
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
 
   - type: web
     name: textpure-web

@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 from .config import get_settings
 from .db import engine, init_db
-from .routers import auth, billing, documents, sample
+from .routers import auth, billing, documents
 from .services.usage import purge_expired
 
 log = logging.getLogger("textpure")  # never logs document text, titles or emails
@@ -64,4 +64,3 @@ def health():
 app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(billing.router)
-app.include_router(sample.router)

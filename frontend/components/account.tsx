@@ -35,13 +35,12 @@ function DocumentList({ items, onDelete }: { items: DocumentSummary[]; onDelete?
     <ul className="border-t border-ink/15">
       {items.map((d) => (
         <li key={d.id} className="flex items-center gap-4 border-b border-ink/15">
-          <Link href={`/analyzer?doc=${d.id}`} className="group flex min-w-0 flex-1 items-center gap-4 py-4">
+          <Link href={`/workspace?doc=${d.id}`} className="group flex min-w-0 flex-1 items-center gap-4 py-4">
             <FileText size={18} aria-hidden className="shrink-0 text-violet" />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium group-hover:text-violet">{d.title}</span>
               <span className="meta text-mute">{formatDate(d.created_at)} · {d.source_type} · {d.words.toLocaleString()} words{d.content_deleted && " · content deleted"}</span>
             </span>
-            <span className="font-display text-right text-xl">{d.ai_likelihood === null ? "n/a" : `${d.ai_likelihood}%`}</span>
           </Link>
           {onDelete && <button type="button" aria-label={`Delete ${d.title}`} onClick={() => onDelete(d)} className="cursor-pointer p-2 text-mute hover:text-red-600"><Trash2 size={17} /></button>}
         </li>
@@ -55,12 +54,12 @@ function Empty({ title, body }: { title: string; body: string }) {
     <div className="rounded-lg border border-dashed border-ink/25 px-6 py-12 text-center">
       <p className="font-display text-xl">{title}</p>
       <p className="mt-1 text-sm text-mute">{body}</p>
-      <Button asChild className="mt-5"><Link href="/analyzer">Analyze a document</Link></Button>
+      <Button asChild className="mt-5"><Link href="/workspace">Process a document</Link></Button>
     </div>
   );
 }
 
-type Stats = { documents: number; words: number; average_likelihood: number | null; usage: Usage };
+type Stats = { documents: number; words: number; usage: Usage };
 
 export function Dashboard() {
   return <Private>{(user) => <DashboardBody user={user} />}</Private>;
@@ -111,14 +110,14 @@ function DashboardBody({ user }: { user: User }) {
           <h1 className="text-4xl font-semibold md:text-5xl">Welcome, {user.name}</h1>
           <p className="mt-2 text-mute">{user.email}</p>
         </div>
-        <Button asChild size="lg"><Link href="/analyzer"><Upload size={17} /> Upload a document</Link></Button>
+        <Button asChild size="lg"><Link href="/workspace"><Upload size={17} /> Upload a document</Link></Button>
       </header>
       {checkout === "success" && <p role="status" className="rounded-md bg-violet/10 p-4">Payment received. Your plan updates as soon as Stripe confirms it.</p>}
       {error && <p role="alert" className="text-red-700">{error}</p>}
 
-      <dl aria-label="Usage statistics" className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-ink/15 bg-ink/15 lg:grid-cols-4">
-        {[["Analyses this month", stats ? `${usage.used} / ${usage.limit}` : null], ["Saved documents", stats?.documents.toLocaleString()],
-          ["Words analyzed", stats?.words.toLocaleString()], ["Average likelihood", stats ? (stats.average_likelihood === null ? "n/a" : `${stats.average_likelihood}%`) : null]].map(([label, value]) => (
+      <dl aria-label="Usage statistics" className="grid gap-px sm:grid-cols-3 overflow-hidden rounded-lg border border-ink/15 bg-ink/15 lg:grid-cols-3">
+        {[["Documents this month", stats ? `${usage.used} / ${usage.limit}` : null], ["Saved documents", stats?.documents.toLocaleString()],
+          ["Words processed", stats?.words.toLocaleString()]].map(([label, value]) => (
           <div key={label} className="bg-sheet p-5">
             <dt className="text-sm text-mute">{label}</dt>
             <dd className="font-display mt-2 text-3xl">{value ?? <Skeleton className="h-9 w-20" />}</dd>
@@ -128,11 +127,11 @@ function DashboardBody({ user }: { user: User }) {
 
       <section>
         <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-2xl font-semibold">Recent analyses</h2>
+          <h2 className="text-2xl font-semibold">Recent documents</h2>
           <Link href="/history" className="text-sm text-violet underline">All history</Link>
         </div>
         {recent === null ? <Skeleton className="h-40" /> : recent.length ? <DocumentList items={recent} />
-          : <Empty title="Nothing analyzed yet" body="Your latest five analyses will be listed here." />}
+          : <Empty title="Nothing processed yet" body="Your latest five documents will be listed here." />}
       </section>
 
       <section className="grid gap-10 lg:grid-cols-2">
@@ -140,7 +139,7 @@ function DashboardBody({ user }: { user: User }) {
           <h2 className="text-2xl font-semibold">Subscription</h2>
           <p className="font-display mt-4 text-3xl">{usage.plan_name} plan</p>
           <div className="mt-4 h-1.5 bg-ink/10"><div className="h-full bg-violet" style={{ width: `${Math.min(100, (usage.used / usage.limit) * 100)}%` }} /></div>
-          <p className="mt-2 text-sm text-mute">{usage.used} of {usage.limit} analyses used this month. Content is kept for {retention(usage.retention_hours)}.</p>
+          <p className="mt-2 text-sm text-mute">{usage.used} of {usage.limit} documents used this month. Content is kept for {retention(usage.retention_hours)}.</p>
           <div className="mt-4 flex gap-3">
             <Button asChild variant="outline"><Link href="/pricing">Compare plans</Link></Button>
             {billing && user.plan !== "free" && <Button onClick={openPortal}>Manage billing</Button>}
@@ -241,8 +240,8 @@ function HistoryBody() {
           )}
         </>
       ) : query ? <p className="text-mute">No titles match “{query}”.</p>
-        : <Empty title="Your history is empty" body="Analyses you run while signed in are listed here." />}
-      <Modal open={!!target} onOpenChange={(open) => !open && setTarget(null)} title="Delete this analysis?" description={`“${target?.title}” and its report will be permanently removed.`}>
+        : <Empty title="Your history is empty" body="Documents you process while signed in are listed here." />}
+      <Modal open={!!target} onOpenChange={(open) => !open && setTarget(null)} title="Delete this document?" description={`“${target?.title}” and its results will be permanently removed.`}>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setTarget(null)}>Keep it</Button>
           <Button variant="danger" onClick={remove}>Delete permanently</Button>

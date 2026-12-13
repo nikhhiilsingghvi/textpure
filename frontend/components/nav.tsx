@@ -10,7 +10,7 @@ import { useAuth } from "./providers";
 import { Button } from "./ui/button";
 
 const LINKS = [
-  { href: "/#product", label: "Product" },
+  { href: "/workspace", label: "Workspace" },
   { href: "/how-it-works", label: "How It Works" },
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
@@ -66,7 +66,7 @@ export function Nav() {
   return (
     <header className={cn("fixed inset-x-0 top-0 z-40 text-paper transition-colors duration-300",
       // Pages without a dark opening band need the solid bar from the start.
-      (scrolled || open || ["/dashboard", "/history", "/analyzer"].includes(pathname)) && "border-b border-white/10 bg-midnight/85 backdrop-blur-xl")}>
+      (scrolled || open || ["/dashboard", "/history", "/workspace"].includes(pathname)) && "border-b border-white/10 bg-midnight/85 backdrop-blur-xl")}>
       <div className="shell flex h-16 items-center justify-between gap-4">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-7 text-sm text-fog lg:flex">
@@ -90,7 +90,6 @@ export function Nav() {
                 <Link key={l.href} href={l.href} onClick={() => setOpen(false)}
                   className="font-display border-b border-white/10 py-3 text-xl">{l.label}</Link>
               ))}
-              <Link href="/analyzer" className="font-display border-b border-white/10 py-3 text-xl">Analyzer</Link>
               <div className="flex flex-wrap gap-2 pt-4">{actions}</div>
             </nav>
           </motion.div>
@@ -101,23 +100,21 @@ export function Nav() {
 }
 
 export function Footer() {
-  const pathname = usePathname();
-  if (pathname === "/analyzer") return null;
   return (
     <footer className="border-t border-white/10 bg-midnight py-12 text-sm text-fog">
       <div className="shell flex flex-col gap-8 md:flex-row md:justify-between">
         <div>
           <div className="text-paper"><Logo /></div>
-          <p className="mt-3">Your Words. Your Identity. Untouched.</p>
+          <p className="mt-3">Your words, made natural. Your original, kept.</p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-2 sm:grid-cols-3">
-          {[["/analyzer", "Analyzer"], ["/features", "Features"], ["/how-it-works", "How It Works"],
+          {[["/workspace", "Workspace"], ["/features", "Features"], ["/how-it-works", "How It Works"],
             ["/pricing", "Pricing"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"]].map(([href, label]) => (
             <Link key={href} href={href} className="hover:text-paper">{label}</Link>
           ))}
         </nav>
       </div>
-      <p className="shell meta mt-10">AI-likelihood is an estimate, never proof of authorship.</p>
+      <p className="shell meta mt-10">Read every change before you use it. No tool can promise how a detector will judge a text.</p>
     </footer>
   );
 }
